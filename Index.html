@@ -1,0 +1,397 @@
+
+<h2 class="sr-only">Marktanalyse van 10 containerbranche-kansen: doelklanten, marktdynamiek, omzetpotentie en sales aanpak per opportunity</h2>
+
+<style>
+.opp-wrap { padding: 1rem 0; }
+.filter-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.f-btn { padding: 4px 11px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); font-size: 11px; cursor: pointer; font-family: inherit; transition: all .15s; }
+.f-btn.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+.opp-card { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); margin-bottom: 8px; overflow: hidden; }
+.opp-header { display: flex; align-items: center; gap: 10px; padding: 13px 16px; cursor: pointer; user-select: none; }
+.opp-header:hover { background: var(--color-background-secondary); }
+.opp-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.opp-num { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); min-width: 16px; }
+.opp-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); flex: 1; line-height: 1.3; }
+.rev-badge { font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; }
+.chev { font-size: 12px; color: var(--color-text-tertiary); transition: transform .2s; flex-shrink: 0; }
+.opp-card.open .chev { transform: rotate(180deg); }
+.opp-body { display: none; border-top: 0.5px solid var(--color-border-tertiary); padding: 16px; }
+.opp-card.open .opp-body { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.section-block { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; }
+.sb-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--color-text-tertiary); margin-bottom: 7px; display: flex; align-items: center; gap: 5px; }
+.sb-items { list-style: none; }
+.sb-items li { font-size: 12px; color: var(--color-text-secondary); padding: 3px 0; border-top: 0.5px solid var(--color-border-tertiary); line-height: 1.45; display: flex; gap: 6px; }
+.sb-items li::before { content: '·'; color: var(--color-text-tertiary); flex-shrink: 0; }
+.sb-items li:first-child { border-top: none; }
+.rev-highlight { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; }
+.rev-model { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 8px; font-style: italic; }
+.market-size { display: flex; gap: 8px; margin-bottom: 6px; }
+.ms-chip { font-size: 10px; padding: 2px 8px; border-radius: 8px; }
+</style>
+
+<div class="opp-wrap">
+  <div class="filter-row">
+    <span style="font-size:11px;color:var(--color-text-tertiary);align-self:center">Filter:</span>
+    <button class="f-btn active" onclick="filterOpps('all',this)">Alle</button>
+    <button class="f-btn" onclick="filterOpps('saas',this)">SaaS / platform</button>
+    <button class="f-btn" onclick="filterOpps('asset',this)">Asset-based</button>
+    <button class="f-btn" onclick="filterOpps('enterprise',this)">Enterprise sales</button>
+    <button class="f-btn" onclick="filterOpps('smb',this)">SMB / mid-market</button>
+  </div>
+  <div id="oppList"></div>
+</div>
+
+<script>
+const opps = [
+  {
+    num:1, color:"#7F77DD", name:"Tech-Driven Container Repositioning",
+    revRange:"€5–30M ARR", revBg:"#EEEDFE", revTxt:"#3C3489",
+    tags:["saas","enterprise"],
+    klanten:[
+      "Grote leasing companies: Triton, Textainer, Florens, CAI (bezitten elk 1–4M TEU)",
+      "Ocean carriers met eigen containerpark: Maersk, MSC, Evergreen",
+      "Large BCOs (Beneficial Cargo Owners) met eigen SOC-vloot",
+      "3PLs en freight forwarders met multi-depot netwerken"
+    ],
+    markt:[
+      "Empty repositioning kost de branche ~$15–20B/jaar — één van de grootste inefficiënties",
+      "Repositionering-software is een vroege markt: weinig spelers, veel Excel",
+      "AI-adoption in logistics groeit 25%+/jaar; repositionering is een van de meest logische use cases",
+      "Geopolitieke verstoringen (Rode Zee, Panama) vergroten de urgentie structureel"
+    ],
+    omzet:[
+      "SaaS per klant: €50K–500K/jaar afhankelijk van vlootgrootte",
+      "Alternatief: % van besparingen (10–20% van aantoonbare kostenverlaging)",
+      "Top 10 leasing companies bezitten >20M TEU — enorm TAM",
+      "Realistische ARR in jaar 3–5 bij 5–10 enterprise klanten: €5–30M"
+    ],
+    sales:[
+      "Enterprise sales cyclus 12–18 maanden — start met proof-of-concept bij één regio",
+      "Ingang via operationeel directeur of COO, niet via IT",
+      "Conferences: TOC Europe, Intermodal, Container Trades Statistics",
+      "Partnership met bestaande TMS/depot-systemen als distributiestrategie"
+    ]
+  },
+  {
+    num:2, color:"#1D9E75", name:"End-to-End Fleet Visibility Platform",
+    revRange:"€3–20M ARR", revBg:"#E1F5EE", revTxt:"#085041",
+    tags:["saas","enterprise","smb"],
+    klanten:[
+      "Container leasing companies (middelgroot tot groot)",
+      "Depot operators die meerdere klanten bedienen",
+      "Freight forwarders en 3PLs met eigen assetnetten",
+      "BCOs met SOC-vloten in pharma, food of high-value cargo"
+    ],
+    markt:[
+      "Container tracking markt ~$4B, groeit 15%+ per jaar door IoT-adoptie",
+      "Slechts 20% van containers heeft real-time tracking — enorme witte vlek",
+      "Klanten verwachten steeds meer Uber-achtige zichtbaarheid op hun assets",
+      "Bestaande spelers (Traxens, Globe Tracker) richten zich op enterprise — midmarket is open"
+    ],
+    omzet:[
+      "Per-container abonnement: €5–15/container/maand",
+      "Per-depot licentie: €20K–100K/jaar voor middelgrote operators",
+      "Bij 50K containers onder beheer: €3–9M ARR",
+      "Upsell op rapportage, compliance en M&R integraties"
+    ],
+    sales:[
+      "Bottom-up: verkoop aan operations managers, niet C-suite",
+      "Demo-gedreven: live dashboard werkt beter dan slide decks",
+      "Integratie met bestaande ERP/TMS als kritische onboarding-stap",
+      "Freemium voor kleine depots → conversie naar betaald bij groei"
+    ]
+  },
+  {
+    num:3, color:"#D85A30", name:"Dynamic Pricing & Yield Optimization",
+    revRange:"€5–30M ARR", revBg:"#FAECE7", revTxt:"#712B13",
+    tags:["saas","enterprise"],
+    klanten:[
+      "Container leasing companies met grote handelsvolumes",
+      "Trading desks bij rederijen en grote operators",
+      "Freight forwarders die spot rates inkopen en doorverkopen",
+      "Gespecialiseerde container trading firms"
+    ],
+    markt:[
+      "Freight pricing analytics markt >$1B, groeit snel door spotmarkt-volatiliteit",
+      "Containerprijzen bewogen in 2020–2023 met 500–800% — pricing-intelligence is urgenter dan ooit",
+      "Weinig gespecialiseerde tools: markt bedient door generieke BI of interne Excel-modellen",
+      "Vergelijkbaar met revenue management in hotels/airlines — bewezen model, onvolwassen in containers"
+    ],
+    omzet:[
+      "SaaS: €30K–300K/klant/jaar afhankelijk van volume en features",
+      "Success-based: % van aantoonbare marge-verbetering (krachtig bij grote klanten)",
+      "Data-abonnement: marktprijzen als losse feed, €10K–50K/jaar",
+      "Realistische ARR bij 20–30 klanten: €5–30M"
+    ],
+    sales:[
+      "Pitch bij CFO of commercial director — directe P&L-impact maakt het makkelijk te rechtvaardigen",
+      "Start als pricing consultancy (snelle instap) → land to software over 6–12 maanden",
+      "Case study met aantoonbare marge-verbetering is het krachtigste verkoopargument",
+      "Pilot op één trade lane of regio, dan uitrollen"
+    ]
+  },
+  {
+    num:4, color:"#D4537E", name:"Integrated Customer Self-Service Ecosystem",
+    revRange:"€2–15M ARR", revBg:"#FBEAF0", revTxt:"#72243E",
+    tags:["saas","smb"],
+    klanten:[
+      "Middelgrote container operators en leasebedrijven (10K–100K TEU beheerd)",
+      "Freight forwarders die containerdiensten doorverkopen aan hun klanten",
+      "Depots die meerdere lessors bedienen en klantcommunicatie willen stroomlijnen",
+      "Trading companies die klanten willen voorzien van een eigen portaal"
+    ],
+    markt:[
+      "Vrijwel alle container operators werken nog via e-mail en telefoon — geen portalen",
+      "B2B self-service is in andere sectoren (SaaS, finance) al standaard — containers lopen 10 jaar achter",
+      "Klanten (shippers, forwarders) verwachten steeds meer digitale ervaringen",
+      "Laagste complexiteitsbarometer van alle 10 kansen: bewezen technologie, onbewezen adoptie"
+    ],
+    omzet:[
+      "Per-operator abonnement: €5K–50K/jaar afhankelijk van features en gebruikers",
+      "Transactiemodel: % van bookingwaarde via het portaal (0,5–2%)",
+      "Witte-label voor operators die het als 'hun eigen portaal' willen aanbieden",
+      "Bij 100 operators: €5–50K gem. = €500K–5M ARR; daarboven schaalt het snel"
+    ],
+    sales:[
+      "Verkoopbaar aan operations en sales managers — geen C-suite nodig in eerste fase",
+      "Korte implementatietijd (weken, niet maanden) = laag perceived risk",
+      "Referral-gedreven: operators die het gebruiken bevelen het aan peers aan",
+      "Conferences en branche-associaties (BIMCO, TT Club) als kanaal"
+    ]
+  },
+  {
+    num:5, color:"#378ADD", name:"Global Supply Chain Control Tower",
+    revRange:"€10–50M ARR", revBg:"#E6F1FB", revTxt:"#0C447C",
+    tags:["enterprise"],
+    klanten:[
+      "Top 200 BCOs (retailers, auto-industrie, elektronica) met complexe supply chains",
+      "Top 50 3PLs die multi-modal coördinatie aanbieden als dienst",
+      "Grote freight forwarders die visibility als product willen verkopen aan hun klanten",
+      "Havens en terminalbeheerders die orchestration-diensten willen toevoegen"
+    ],
+    markt:[
+      "Supply chain visibility markt ~$6B, groeit 25%+ per jaar na COVID-verstoringen",
+      "Markt gedomineerd door grote spelers (FourKites, project44, Shippeo) maar containers-specifiek is open",
+      "COVID maakte supply chain visibility een boardroom-prioriteit — investeringsbereidheid hoog",
+      "Hoge barrière: data-integraties met 100+ partijen zijn technisch zwaar"
+    ],
+    omzet:[
+      "High ACV enterprise SaaS: €100K–1M+/klant/jaar",
+      "Implementatierevenue naast licenties: €50K–200K per project",
+      "Bij 20–30 enterprise klanten: €10–50M ARR mogelijk",
+      "Realistische tijdshorizon: 5+ jaar — complex en kapitaalintensief"
+    ],
+    sales:[
+      "C-suite engagement vereist (COO, CPO) — langste sales cyclus van alle kansen (18–24 maanden)",
+      "System integrators (Accenture, Capgemini) als partners om implementatie te schalen",
+      "RFP-gedreven markt: investeer in thought leadership en white papers",
+      "Start met een specifieke verticaal (retail, automotive) als bewijsdomein"
+    ]
+  },
+  {
+    num:6, color:"#639922", name:"One-Way Leasing Expansion",
+    revRange:"€5–50M omzet", revBg:"#EAF3DE", revTxt:"#27500A",
+    tags:["asset","smb"],
+    klanten:[
+      "Importeurs en exporteurs met eenrichtingsstromen (China→EU, US→LatAm)",
+      "E-commerce bedrijven met seizoenspieken die flexibele containercapaciteit nodig hebben",
+      "Freight forwarders die one-way oplossingen aanbieden aan hun klanten",
+      "SME-shippers die niet in een rederij-contract willen maar ook geen eigen containers"
+    ],
+    markt:[
+      "One-way leasing groeit direct mee met e-commerce en SOC-adoptie — beide sterk stijgend",
+      "Handelsongelijkgewichten (China exporteert veel meer dan importeert) creëren structureel aanbod",
+      "Platform-marktplaatsen (Container xChange) proberen dit segment te digitaliseren — vroeg stadium",
+      "Realistische TAM voor één-weg oplossingen: $500M–1B en groeiend"
+    ],
+    omzet:[
+      "Per container: €500–3.000 one-way fee afhankelijk van route en type",
+      "Volume is key: bij 10.000 moves/jaar à €1.000 gemiddeld = €10M omzet",
+      "Platform model: 5–10% commissie op transacties via marktplaats",
+      "Hogere marges op exotische of schaarse routes (Nuuk, Asunción, Tbilisi)"
+    ],
+    sales:[
+      "Digitaal-first: SEO/SEM op zoektermen als 'one way container lease [city]'",
+      "Freight forwarder partnerships als primaire distributie — zij hebben de klanten",
+      "Direct outreach naar import/export managers bij mid-size importeurs",
+      "Depot-netwerk is het product: toon beschikbaarheid per locatie prominent"
+    ]
+  },
+  {
+    num:7, color:"#BA7517", name:"Reefer & Specialized Container Expansion",
+    revRange:"Premium asset-model", revBg:"#FAEEDA", revTxt:"#633806",
+    tags:["asset","enterprise"],
+    klanten:[
+      "Food & beverage bedrijven (vers fruit, zuivel, vlees, zeevruchten)",
+      "Farmaceutische bedrijven met GDP-vereisten (vaccins, biologics)",
+      "Wijn- en spiritsexporteurs (gecontroleerde temperatuur essentieel)",
+      "Chemische industrie met temperatuursensitieve producten"
+    ],
+    markt:[
+      "Reefer container markt ~$8B wereldwijd, groeit 6%+ per jaar",
+      "Pharma cold chain is het snelst groeiende segment: regulatoire druk + hogere marges",
+      "Reefer containers verdienen 3–5× de leaserate van standaard dry van",
+      "Barrière: hogere capex per unit (€25K–40K vs €5K–8K), technische complexiteit en certifceringen"
+    ],
+    omzet:[
+      "Leaserate reefer: €800–2.000/maand vs €150–300 standaard DV",
+      "Trading premium: reefer containers verkopen voor €20K–35K vs €3K–8K used DV",
+      "Bij 500 reefer units in vloot: €5–12M lease-omzet per jaar",
+      "Hoge investeringdrempel maar structureel hogere marges"
+    ],
+    sales:[
+      "Sector-specifieke benadering: food logistics events, Pharma.Aero, IQPC Cold Chain",
+      "GDP-certificering (pharma) en BRC/HACCP (food) zijn verkoopbare kwaliteitsargumenten",
+      "Partnerships met koelhuisbedrijven en temperatuurbeheer-specialists",
+      "Lange termijn contracten (3–5 jaar) maken de hogere capex terug te verdienen"
+    ]
+  },
+  {
+    num:8, color:"#3C3489", name:"Sustainability & Circular Lifecycle Services",
+    revRange:"€1–10M (groeiend)", revBg:"#EEEDFE", revTxt:"#26215C",
+    tags:["saas","smb","enterprise"],
+    klanten:[
+      "Grote shippers met Scope 3-emissieverplichtingen (EU CSRD, SEC disclosure rules)",
+      "Leasing companies die groene producten willen differentiëren voor ESG-investeerders",
+      "BCOs die verplichtingen hebben aan duurzame supply chain (retail, FMCG)",
+      "Overheden en ontwikkelingsbanken die duurzame logistiek willen stimuleren"
+    ],
+    markt:[
+      "EU ETS dekt maritiem transport volledig vanaf 2026 — direct financieel belang",
+      "CSRD (EU) en SEC-klimaatregels verplichten grote bedrijven tot Scope 3 rapportage",
+      "Markt vroeg maar groeit snel: ESG-premium op logistieke diensten wordt bewezen",
+      "Carbon credit markt voor shipping nog in ontwikkeling — early-mover voordeel"
+    ],
+    omzet:[
+      "Premium pricing op gecertificeerde groene containers: 5–15% boven marktprijs",
+      "ESG-rapportage as a service: €5K–30K/jaar per klant",
+      "Carbon credits via lifecycle-tracking: afhankelijk van marktprijs CO₂",
+      "Consultancyrevenue bij implementatie van EU ETS-compliance: €20K–100K per project"
+    ],
+    sales:[
+      "Pitch bij sustainability officers én CFO (EU ETS heeft direct P&L-impact)",
+      "ESG-consultants en accountantskantoren als channelpartners",
+      "Timing is nu: EU ETS-inclusie maritiem is vastgesteld voor 2026",
+      "Certificering (bijv. Smart Marine, Blue Visby) geeft verkoopbare credentials"
+    ]
+  },
+  {
+    num:9, color:"#0F6E56", name:"Strategic Depot Network Optimization",
+    revRange:"€2–20M ARR", revBg:"#E1F5EE", revTxt:"#04342C",
+    tags:["saas","enterprise"],
+    klanten:[
+      "Container leasing companies met meerdere depots (Triton, Textainer, regionale lessors)",
+      "Shipping companies die eigen depots beheren",
+      "Depot operators die efficiëntie willen verbeteren voor meerdere klanten",
+      "Middelgrote operators die hun footprint willen optimaliseren"
+    ],
+    markt:[
+      "Depotoperaties vertegenwoordigen $5B+ aan jaarlijkse kosten in de branche",
+      "Depot management software markt ~$500M maar sterk onderbediend",
+      "Gemiddeld depot draait op 60–70% capaciteitsbenutting — grote inefficiëntie",
+      "Turn-time en dwell-time optimalisatie levert direct aantoonbare besparing op"
+    ],
+    omzet:[
+      "Data audit als instapper: €20K–80K per engagement",
+      "SaaS optimalisatieplatform: €30K–150K/jaar per depotnetwerk",
+      "Bij 20 klanten met gemiddeld €60K ARR: €1,2M; bij 100: €6M ARR",
+      "Upsell op M&R planning, CSC-tracking en benchmarking"
+    ],
+    sales:[
+      "COO of operations director als primaire koper — directe verantwoordelijkheid voor depotkosten",
+      "Data audit als instapper: bied gratis/goedkoop een analyse aan, verkoop dan de software",
+      "ROI is makkelijk aantoonbaar: 1 dag minder dwell-time per container × vlootgrootte",
+      "Referenties in branche zijn goud — investeer in eerste klanten als showcase"
+    ]
+  },
+  {
+    num:10, color:"#993C1D", name:"Emerging Market & Trade Lane Expansion",
+    revRange:"€5–50M (kapitaalintensief)", revBg:"#FAECE7", revTxt:"#4A1B0C",
+    tags:["asset"],
+    klanten:[
+      "Lokale importeurs en exporteurs in Afrika, Zuidoost-Azië en Zuid-Amerika",
+      "Regionale freight forwarders op onderontwikkelde trade lanes",
+      "Ontwikkelingsbanken (IFC, AfDB) die handelsinfrastructuur financieren",
+      "Multinationals die productie verplaatsen naar opkomende markten (nearshoring)"
+    ],
+    markt:[
+      "Afrika intra-continentale handel verwacht te verdubbelen post-AfCFTA",
+      "Nearshoring-trend verschuift productie van China naar Vietnam, India, Mexico, Noord-Afrika",
+      "Onderontwikkelde trade lanes hebben 5–15% hogere marges door minder concurrentie",
+      "Geopolitieke risico is reëel: valutatigheid, lokale regelgeving, politieke stabiliteit"
+    ],
+    omzet:[
+      "Trading marge op opkomende markten: 5–15% vs 2–5% op gevestigde routes",
+      "One-way premiums op schaarse routes zijn structureel hoger",
+      "Kapitaalintensief: groei vereist grotere vloot en lokale depotpresence",
+      "Langetermijnpositie biedt first-mover voordeel — moeilijk te kopiëren eenmaal gevestigd"
+    ],
+    sales:[
+      "Lokale partnerships zijn cruciaal — zonder netwerk geen business",
+      "Relatiegedreven markt: vertrouwen gaat voor prijs in opkomende markten",
+      "Aanwezigheid op lokale trade events en samenwerking met kamers van koophandel",
+      "Ontwikkelingsbank-relaties openen deuren naar grote, stabiele klanten"
+    ]
+  }
+];
+
+const tagLabels = {
+  saas:'SaaS / platform', asset:'Asset-based',
+  enterprise:'Enterprise sales', smb:'SMB / mid-market'
+};
+const icons = {
+  klanten:'<i class="ti ti-users" aria-hidden="true"></i>',
+  markt:'<i class="ti ti-chart-line" aria-hidden="true"></i>',
+  omzet:'<i class="ti ti-currency-euro" aria-hidden="true"></i>',
+  sales:'<i class="ti ti-rocket" aria-hidden="true"></i>'
+};
+const sectionLabels = {
+  klanten:'Doelklanten', markt:'Marktdynamiek',
+  omzet:'Omzetpotentie', sales:'Sales aanpak'
+};
+
+let activeFilter = 'all';
+
+function renderOpps() {
+  const list = document.getElementById('oppList');
+  list.innerHTML = '';
+  opps.forEach(o => {
+    if (activeFilter !== 'all' && !o.tags.includes(activeFilter)) return;
+    const card = document.createElement('div');
+    card.className = 'opp-card';
+    card.innerHTML = `
+      <div class="opp-header" onclick="toggle(this.parentElement)">
+        <span class="opp-dot" style="background:${o.color}"></span>
+        <span class="opp-num">${o.num}</span>
+        <span class="opp-name">${o.name}</span>
+        <span class="rev-badge" style="background:${o.revBg};color:${o.revTxt}">${o.revRange}</span>
+        <span class="chev">&#8964;</span>
+      </div>
+      <div class="opp-body">
+        ${['klanten','markt','omzet','sales'].map(k => `
+          <div class="section-block">
+            <div class="sb-label">${icons[k]} ${sectionLabels[k]}</div>
+            <ul class="sb-items">
+              ${o[k].map(item => `<li>${item}</li>`).join('')}
+            </ul>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function toggle(card) {
+  card.classList.toggle('open');
+}
+
+function filterOpps(val, btn) {
+  activeFilter = val;
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderOpps();
+}
+
+renderOpps();
+</script>
